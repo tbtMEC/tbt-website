@@ -39,6 +39,7 @@ function Fireflies() {
   }
 
   useEffect(() => {
+    let _requestID = null;
     const canvas = document.getElementById("fireflies");
     const landing= document.getElementById("landing");
     canvas.width = landing.clientWidth;
@@ -59,9 +60,9 @@ function Fireflies() {
         firefly.draw();
       }
 
-      requestAnimationFrame(animate);
+      _requestID = requestAnimationFrame(animate);
     }
-    
+
     animate();
 
     const changeWidth = () => {
@@ -72,6 +73,7 @@ function Fireflies() {
 
     return () => {
       window.removeEventListener("resize", changeWidth);
+      cancelAnimationFrame(_requestID);
     };
   }, [screenWidth]);
 

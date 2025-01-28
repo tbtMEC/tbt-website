@@ -2,6 +2,7 @@ import "./customCursor.css";
 import React from "react";
 
 export default function Cursor() {
+  let _controller = new AbortController();
   const cursorDotOutline = React.useRef();
   const cursorDot = React.useRef();
   const requestRef = React.useRef();
@@ -64,8 +65,9 @@ export default function Cursor() {
       document.removeEventListener("mouseup", onMouseUp);
       window.removeEventListener("resize", onResize);
       cancelAnimationFrame(requestRef.current);
+      _controller.abort();
+      _controller = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   let { x, y } = mousePosition;
@@ -126,10 +128,14 @@ export default function Cursor() {
       el.addEventListener("mouseover", () => {
         cursorEnlarged.current = true;
         toggleCursorSize();
+      }, {
+        signal: _controller?.signal
       });
       el.addEventListener("mouseout", () => {
         cursorEnlarged.current = false;
         toggleCursorSize();
+      }, {
+        signal: _controller?.signal
       });
     });
   }
