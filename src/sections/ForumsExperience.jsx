@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 import {
+  AnimatePresence,
+  motion,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -12,8 +14,8 @@ const rooms = [
     index: "01",
     name: "The Readers’ Forum",
     room: "The Reading Room",
-    image: "/assets/library-hero.png",
-    imageAlt: "A sunlit reading table with books, flowers and shelves",
+    image: "/assets/child-sitting-on-books.png",
+    imageAlt: "An illustrated reader perched on a stack of books",
     copy: "The reader’s forum is a place where we celebrate the art of reading, be it books, essays, catalogues, or posters. In this Booked Corner, meet other readers and let your wings of imagination fly.",
     ornament: "reading",
   },
@@ -22,8 +24,8 @@ const rooms = [
     index: "02",
     name: "The Speakers’ Forum",
     room: "The Grand Hall",
-    image: "/assets/speakers forum head.jpg",
-    imageAlt: "A member of the Speakers’ Forum",
+    image: null,
+    imageAlt: "Architectural arches around a raised debating hall",
     copy: "The speaker’s forum is where you can take a mic and step forward. From heated debates to poetry slams, you can work on your speaking skills while having fun at it. In this Round Table, polish and nourish the orator inside you.",
     ornament: "hall",
   },
@@ -33,7 +35,7 @@ const rooms = [
     name: "The Writers’ Forum",
     room: "The Writer’s Study",
     image: "/assets/child-reading-sheets.png",
-    imageAlt: "An illustrated reader making a small, imaginative world",
+    imageAlt: "A child reading beneath a blanket by the light of a book lamp",
     copy: "The writer’s forum is a platform to develop writing skills in diverse fields and to share works with a bunch of like-minded people. This Scribble Room is a place to showcase the power of your pen.",
     ornament: "study",
   },
@@ -66,13 +68,17 @@ export default function ForumsExperience() {
   });
 
   useMotionValueEvent(scrollYProgress, "change", (value) => {
-    const next = value < 0.34 ? 0 : value < 0.68 ? 1 : 2;
+    const next = value < 1 / 3 ? 0 : value < 2 / 3 ? 1 : 2;
     setActive((current) => (current === next ? current : next));
   });
 
   const jumpToRoom = (index) => {
-    const top = sectionRef.current?.offsetTop ?? 0;
-    const roomOffset = (index + 0.5) * window.innerHeight;
+    const top = sectionRef.current
+      ? sectionRef.current.getBoundingClientRect().top + window.scrollY
+      : 0;
+    const sectionHeight =
+      sectionRef.current?.offsetHeight ?? 4 * window.innerHeight;
+    const roomOffset = ((index + 0.5) / rooms.length) * sectionHeight;
     window.scrollTo({
       top: top + roomOffset,
       behavior: reduceMotion ? "auto" : "smooth",
@@ -87,13 +93,40 @@ export default function ForumsExperience() {
       aria-labelledby="forum-chapter-title"
     >
       <div className={`forum-stage forum-stage--${room.ornament}`}>
-        <div
-          className="forum-active-backdrop"
-          style={{ backgroundImage: `url("${room.image}")` }}
-          role="img"
-          aria-label={room.imageAlt}
-        />
-        {room.ornament === "hall" && <HallLines />}
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={room.id}
+            className="forum-active-backdrop"
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.42, ease: "easeOut" }}
+            style={{
+              backgroundImage: room.image ? `url("${room.image}")` : undefined,
+            }}
+            role="img"
+            aria-label={room.imageAlt}
+          />
+        </AnimatePresence>
+        {room.ornament === "hall" && (
+          <>
+            <HallLines />
+            <img
+              className="forum-microphone"
+              src="/assets/microphone-svgrepo-com%201.png"
+              alt=""
+              aria-hidden="true"
+            />
+          </>
+        )}
+        {room.ornament === "study" && (
+          <img
+            className="forum-writing-pen"
+            src="/assets/pen-svgrepo-com%201.png"
+            alt=""
+            aria-hidden="true"
+          />
+        )}
         <div className="forum-stage-shade" aria-hidden="true" />
 
         <div className="forum-stage-heading">
@@ -137,7 +170,6 @@ export default function ForumsExperience() {
           <p>{room.copy}</p>
           <span className="forum-scene-note">A TBT forum</span>
         </article>
-        <p className="forum-stage-image-label">{room.imageAlt}</p>
         <button
           className="forum-scene-skip"
           type="button"
@@ -149,6 +181,14 @@ export default function ForumsExperience() {
       </div>
 
       <div className="forum-scroll-steps">
+        <header className="forum-mobile-heading">
+          <p className="chapter-kicker">
+            Chapter 02 <span>·</span> Our Forums
+          </p>
+          <h2>
+            Many ways to <em>find your voice.</em>
+          </h2>
+        </header>
         {rooms.map((item) => (
           <article
             className={`forum-scroll-step forum-mobile-room forum-mobile-room--${item.ornament}`}
@@ -158,11 +198,33 @@ export default function ForumsExperience() {
           >
             <div
               className="forum-mobile-image"
-              style={{ backgroundImage: `url("${item.image}")` }}
+              style={{
+                backgroundImage: item.image
+                  ? `url("${item.image}")`
+                  : undefined,
+              }}
               role="img"
               aria-label={item.imageAlt}
             >
-              {item.ornament === "hall" && <HallLines />}
+              {item.ornament === "hall" && (
+                <>
+                  <HallLines />
+                  <img
+                    className="forum-microphone"
+                    src="/assets/microphone-svgrepo-com%201.png"
+                    alt=""
+                    aria-hidden="true"
+                  />
+                </>
+              )}
+              {item.ornament === "study" && (
+                <img
+                  className="forum-writing-pen"
+                  src="/assets/pen-svgrepo-com%201.png"
+                  alt=""
+                  aria-hidden="true"
+                />
+              )}
             </div>
             <p className="forum-scene-kicker">
               Room {item.index} <span>·</span> {item.room}
